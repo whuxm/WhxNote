@@ -6,9 +6,9 @@ import { createClient } from "@supabase/supabase-js";
    环境变量检查
    GitHub Actions Secrets 需配置：
      SUPABASE_URL
-     SUPABASE_SERVICE_ROLE_KEY  (服务端写入用，不是 ANON_KEY)
+     SUPABASE_KEY  (服务端写入用，不是 ANON_KEY)
    ============================================================ */
-const required = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"];
+const required = ["SUPABASE_URL", "SUPABASE_KEY"];
 const missing = required.filter((k) => !process.env[k]);
 if (missing.length > 0) {
   console.error(`❌ 缺少环境变量: ${missing.join(", ")}`);
@@ -17,7 +17,7 @@ if (missing.length > 0) {
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
+  process.env.SUPABASE_KEY,
 );
 
 /* ============================================================
