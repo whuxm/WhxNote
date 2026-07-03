@@ -6,9 +6,9 @@ import { createClient } from "@supabase/supabase-js";
    环境变量检查
    GitHub Actions Secrets 需配置：
      SUPABASE_URL
-     SUPABASE_KEY  (服务端写入用，不是 ANON_KEY)
+     SUPABASE_SERVICE_ROLE_KEY  (服务端写入用，不是 ANON_KEY)
    ============================================================ */
-const required = ["SUPABASE_URL", "SUPABASE_KEY"];
+const required = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"];
 const missing = required.filter((k) => !process.env[k]);
 if (missing.length > 0) {
   console.error(`❌ 缺少环境变量: ${missing.join(", ")}`);
@@ -17,8 +17,14 @@ if (missing.length > 0) {
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
-  process.env.SUPABASE_KEY,
+  process.env.SUPABASE_SERVICE_ROLE_KEY,
 );
+
+const ARXIV_DELAY_MS = 1500; // arXiv API 限流：每次请求间隔
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 /* ============================================================
    检索关键词
@@ -114,7 +120,8 @@ async function main() {
 
   const stats = { inserted: 0, skipped: 0, error: 0 };
 
-  for (const keyword of keywords) {
+  for (let i = 0; i < keywords.length; i++) {
+    const keyword = keywords[i];
     const papers = await fetchArxiv(keyword);
 
     for (const paper of papers) {
@@ -127,6 +134,11 @@ async function main() {
             : "❌";
       console.log(`  ${symbol} [${result.status}] ${paper.title?.slice(0, 70)}...`);
       stats[result.status] = (stats[result.status] || 0) + 1;
+    }
+
+    // 限流：非最后一个关键词时等待
+    if (i < keywords.length - 1) {
+      await sleep(ARXIV_DELAY_MS);
     }
   }
 
