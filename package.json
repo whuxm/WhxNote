@@ -1,0 +1,26 @@
+{
+  "name": "rs-notes",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.0.0",
+    "@supabase/supabase-js": "^2.110.0",
+    "astro": "^5.0.0",
+    "firebase": "^12.15.0",
+    "gsap": "^3.12.5",
+    "rehype-katex": "^7.0.0",
+    "remark-math": "^6.0.0",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.160.0",
+    "typescript": "^5.3.0"
+  }
+}

@@ -1,0 +1,373 @@
+/* ============================================================
+   RS NOTES · dashboard.css
+   Research Dashboard —— 简报卡片 · 研究卡片 · 知识卡片 · 引用卡片 · 看板
+   ============================================================ */
+
+/* ---------- Dashboard 区块 ---------- */
+.dash-section {
+  padding: 80px 0;
+}
+.dash-section--alt {
+  background: var(--bg-deep);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.dash-head {
+  margin-bottom: 48px;
+}
+.dash-head .eyebrow {
+  display: block;
+  margin-bottom: 14px;
+}
+.dash-head h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  max-width: 640px;
+}
+.dash-head p {
+  margin-top: 14px;
+  color: var(--fg-muted);
+  max-width: 520px;
+}
+
+/* ---------- 简报网格 ---------- */
+.brief-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 28px;
+}
+@media (max-width: 1024px) {
+  .brief-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 768px) {
+  .brief-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.brief-grid__main {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.brief-grid__side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ---------- 简报大卡片 ---------- */
+.brief-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 36px 32px 32px;
+  transition: border-color var(--dur) var(--ease);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.brief-card:hover {
+  border-color: var(--border-bright);
+}
+.brief-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--fg);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+.brief-card:hover::before {
+  opacity: 1;
+}
+.brief-card__icon {
+  color: var(--fg-subtle);
+  transition: color var(--dur) var(--ease);
+}
+.brief-card:hover .brief-card__icon {
+  color: var(--fg);
+}
+.brief-card__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+}
+.brief-card__content {
+  color: var(--fg-muted);
+  font-size: 0.95rem;
+  line-height: 1.75;
+  flex: 1;
+}
+
+/* ---------- 研究卡片（ResearchCard） ---------- */
+.rcard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 28px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+.rcard:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+}
+.rcard::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--fg), transparent);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+.rcard:hover::after {
+  opacity: 0.25;
+}
+
+.rcard__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.rcard__score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+.rcard__score-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--fg-subtle);
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.rcard__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rcard__date {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--fg-subtle);
+  text-transform: uppercase;
+}
+
+.rcard__summary {
+  font-size: 1.1rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.rcard__label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  margin-right: 8px;
+}
+.rcard__innovation,
+.rcard__hint {
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+  line-height: 1.6;
+}
+.rcard__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.rcard__tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  color: var(--fg-subtle);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.rcard:hover .rcard__tag {
+  color: var(--fg-muted);
+  border-color: var(--border-bright);
+}
+
+/* ---------- 知识卡片（KnowledgeCard） ---------- */
+.kcard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 28px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color var(--dur) var(--ease);
+  position: relative;
+}
+.kcard:hover {
+  border-color: var(--border-bright);
+}
+.kcard__icon {
+  color: var(--fg-subtle);
+  transition: color var(--dur) var(--ease);
+}
+.kcard:hover .kcard__icon {
+  color: var(--fg);
+}
+.kcard__content {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--fg-muted);
+  flex: 1;
+}
+.kcard__date {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--fg-subtle);
+  text-transform: uppercase;
+}
+
+/* ---------- 引用卡片（QuoteCard） ---------- */
+.qcard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 32px 28px 28px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease);
+}
+.qcard:hover {
+  border-color: var(--border-bright);
+}
+.qcard__mark {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  color: var(--fg);
+  opacity: 0.08;
+  transition: opacity var(--dur) var(--ease);
+}
+.qcard:hover .qcard__mark {
+  opacity: 0.18;
+}
+.qcard__text {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.7;
+  font-style: italic;
+  color: var(--fg-muted);
+  position: relative;
+}
+
+/* ---------- Feed 列表 ---------- */
+.feed-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+@media (max-width: 1024px) {
+  .feed-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 768px) {
+  .feed-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Kanban ---------- */
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1024px) {
+  .kanban {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .kanban {
+    grid-template-columns: 1fr;
+  }
+}
+.kanban__col {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 22px 18px 18px;
+}
+.kanban__col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.kanban__col-label {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.kanban__col-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--fg-subtle);
+  letter-spacing: 0.06em;
+}
+.kanban__items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kanban__item {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.kanban__item:hover {
+  border-color: var(--border-bright);
+  transform: translateX(2px);
+}
+.kanban__item p {
+  font-size: 0.88rem;
+  color: var(--fg-muted);
+  line-height: 1.5;
+}
+
+/* ---------- 空状态 ---------- */
+.dash-empty {
+  text-align: center;
+  padding: 64px 20px;
+  border: 1px dashed var(--border);
+  margin-bottom: 40px;
+}
+.dash-empty p:first-child {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+.dash-empty .muted {
+  font-size: 0.85rem;
+}
+.dash-empty code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+}

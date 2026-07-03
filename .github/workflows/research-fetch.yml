@@ -1,0 +1,28 @@
+name: Research Fetch
+
+on:
+  schedule:
+    - cron: "0 23 * * *"   # UTC时间，对应你早上
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install axios @supabase/supabase-js xml2js
+
+      - name: Run fetch script
+        run: node scripts/fetch-arxiv.js
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}

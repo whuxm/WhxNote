@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface IdeaItem {
+  id: string;
+  title: string;
+  column: 'new' | 'thinking' | 'validated';
+}
+
+const columns = [
+  { key: 'new', label: '💡 新想法', color: 'var(--fg-muted)' },
+  { key: 'thinking', label: '🤔 思考中', color: 'var(--fg-muted)' },
+  { key: 'validated', label: '✅ 已验证', color: 'var(--fg-muted)' },
+] as const;
+
+const placeholderIdeas: IdeaItem[] = [
+  { id: '1', title: '基于 NLP 的论文自动摘要', column: 'new' },
+  { id: '2', title: '科研工作流自动化工具', column: 'new' },
+  { id: '3', title: '知识图谱可视化探索', column: 'thinking' },
+  { id: '4', title: '多模态数据融合方法', column: 'thinking' },
+  { id: '5', title: '实验数据管理最佳实践', column: 'validated' },
+  { id: '6', title: '版本控制与科研可复现性', column: 'validated' },
+];
+---
+
+<BaseLayout
+  title="Ideas · RS NOTES"
+  description="Ideas board —— 想法看板，记录与追踪科研灵感。"
+>
+  <main class="page">
+    <div class="container">
+      <div class="page-head reveal">
+        <span class="eyebrow">Dashboard / Ideas</span>
+        <h1>想法看板</h1>
+        <p>Kanban 风格的想法管理 —— 新想法 → 思考中 → 已验证。当前为静态占位数据。</p>
+      </div>
+
+      <div class="kanban reveal">
+        {columns.map((col) => (
+          <div class="kanban__col">
+            <div class="kanban__col-head">
+              <span class="kanban__col-label">{col.label}</span>
+              <span class="kanban__col-count">
+                {placeholderIdeas.filter((i) => i.column === col.key).length}
+              </span>
+            </div>
+            <div class="kanban__items">
+              {placeholderIdeas
+                .filter((i) => i.column === col.key)
+                .map((idea) => (
+                  <div class="kanban__item">
+                    <p>{idea.title}</p>
+                  </div>
+                ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </main>
+</BaseLayout>

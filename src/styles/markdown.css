@@ -1,0 +1,85 @@
+/* ============================================================
+   RS NOTES · markdown.css
+   Markdown 正文渲染 · KaTeX · 代码高亮
+   ============================================================ */
+
+.markdown { color: var(--fg); font-size: 1.02rem; line-height: 1.8; }
+.markdown > *:first-child { margin-top: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 {
+  font-family: var(--font-display);
+  margin-top: 2.4em; margin-bottom: 0.6em;
+  scroll-margin-top: calc(var(--nav-height) + 24px);
+}
+.markdown h1 { font-size: 2rem; }
+.markdown h2 { font-size: 1.6rem; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+.markdown h3 { font-size: 1.28rem; }
+.markdown h4 { font-size: 1.05rem; color: var(--fg-muted); }
+.markdown p { margin: 1.1em 0; color: var(--fg); }
+.markdown p strong { color: var(--fg); font-weight: 600; }
+.markdown p em { color: var(--fg-muted); }
+
+.markdown a { color: var(--fg); border-bottom: 1px solid var(--fg-muted); transition: border-color var(--dur) var(--ease); }
+.markdown a:hover { border-bottom-color: var(--fg); }
+
+.markdown ul, .markdown ol { margin: 1.1em 0; padding-left: 1.4em; }
+.markdown li { margin: 0.4em 0; color: var(--fg); }
+.markdown ul li::marker { color: var(--fg-subtle); }
+.markdown ol li::marker { color: var(--fg-subtle); font-family: var(--font-mono); }
+
+.markdown blockquote {
+  margin: 1.4em 0;
+  padding: 4px 0 4px 20px;
+  border-left: 2px solid var(--border-bright);
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
+.markdown hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+
+.markdown img { max-width: 100%; height: auto; border: 1px solid var(--border); margin: 1.4em auto; cursor: zoom-in; }
+
+/* 行内代码 */
+.markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  color: var(--fg);
+}
+/* 代码块（Shiki 渲染的 pre.astro-code） */
+.markdown pre {
+  margin: 1.4em 0;
+  background: #060606;
+  border: 1px solid var(--border);
+  padding: 18px 20px;
+  overflow-x: auto;
+  position: relative;
+}
+.markdown pre code {
+  background: none; border: none; padding: 0;
+  font-size: 0.84rem; line-height: 1.6;
+  color: var(--fg);
+}
+
+/* 表格 */
+.markdown table {
+  width: 100%; border-collapse: collapse;
+  margin: 1.6em 0; font-size: 0.9rem;
+}
+.markdown th, .markdown td {
+  border: 1px solid var(--border);
+  padding: 10px 14px; text-align: left;
+}
+.markdown th { background: var(--bg-elevated); font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+.markdown td { color: var(--fg); }
+
+/* ---------- KaTeX 调整 ---------- */
+.markdown .katex { font-size: 1.05em; color: var(--fg); }
+.markdown .katex-display {
+  margin: 1.6em 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}

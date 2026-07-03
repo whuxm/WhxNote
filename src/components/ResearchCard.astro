@@ -1,0 +1,67 @@
+---
+interface Props {
+  summary: string;
+  innovation: string;
+  relevance_score: number;
+  application_hint: string;
+  tags?: string[];
+  created_at?: string;
+}
+
+const {
+  summary,
+  innovation,
+  relevance_score = 0,
+  application_hint,
+  tags = [],
+  created_at,
+} = Astro.props;
+
+const scorePercent = Math.round(relevance_score * 100);
+---
+
+<div class="rcard">
+  <div class="rcard__header">
+    <div class="rcard__score" title={`相关度: ${scorePercent}%`}>
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="2.5" />
+        <circle
+          cx="18" cy="18" r="15"
+          fill="none"
+          stroke="var(--fg)"
+          stroke-width="2.5"
+          stroke-dasharray={`${scorePercent * 0.942} 94.2`}
+          stroke-linecap="round"
+          transform="rotate(-90 18 18)"
+          style="transition: stroke-dasharray 1.2s var(--ease);"
+        />
+      </svg>
+      <span class="rcard__score-num">{scorePercent}</span>
+    </div>
+    <div class="rcard__meta">
+      {created_at && <span class="rcard__date">{new Date(created_at).toLocaleDateString('zh-CN')}</span>}
+    </div>
+  </div>
+
+  <h3 class="rcard__summary">{summary}</h3>
+
+  {innovation && (
+    <p class="rcard__innovation">
+      <span class="rcard__label">创新点</span>
+      {innovation}
+    </p>
+  )}
+
+  {application_hint && (
+    <p class="rcard__hint">
+      <span class="rcard__label">应用</span>
+      {application_hint}
+    </p>
+  )}
+
+  {tags.length > 0 && (
+    <div class="rcard__tags">
+      {tags.map((t) => <span class="rcard__tag">{t}</span>)}
+    </div>
+  )}
+</div>

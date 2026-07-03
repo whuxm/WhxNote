@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ResearchCard from '../components/ResearchCard.astro';
+import { supabase } from '../lib/supabase';
+
+const { data: items, error } = await supabase
+  .from('processed_items')
+  .select('*')
+  .order('created_at', { ascending: false });
+
+const researchItems = items || [];
+---
+
+<BaseLayout
+  title="Research Dashboard · RS NOTES"
+  description="Research intelligence archive —— 处理后的研究条目归档。"
+>
+  <main class="page">
+    <div class="container">
+      <div class="page-head reveal">
+        <span class="eyebrow">Dashboard / Research</span>
+        <h1>研究归档</h1>
+        <p>从 Supabase 拉取的最新 processed_items，按创建时间倒序排列。</p>
+      </div>
+
+      {error && (
+        <div class="dash-empty reveal">
+          <p>⚠️ 数据加载失败：{error.message}</p>
+          <p class="muted">请检查 <code>.env</code> 中的 Supabase 配置是否正确。</p>
+        </div>
+      )}
+
+      {!error && researchItems.length === 0 && (
+        <div class="dash-empty reveal">
+          <p>暂无研究数据</p>
+          <p class="muted">processed_items 表中尚无记录。</p>
+        </div>
+      )}
+
+      <div class="grid grid-3">
+        {researchItems.map((item: any) => (
+          <div class="reveal">
+            <ResearchCard
+              summary={item.summary}
+              innovation={item.innovation}
+              relevance_score={item.relevance_score}
+              application_hint={item.application_hint}
+              tags={item.tags || []}
+              created_at={item.created_at}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </main>
+</BaseLayout>
