@@ -61,7 +61,10 @@ async function getRecentProcessed(limit = 10) {
     tags: p.tags,
   }));
 
-  console.log(`📋 获取到 ${items.length} 条已分析论文`);
+  console.log(`📋 获取到 ${items.length} 条已分析论文:`);
+  items.forEach((p, i) => {
+    console.log(`  ${i + 1}. [${p.keyword}] ${p.title.slice(0, 55)}... | 关联${p.relevance_score}/10 重要${p.importance_score}/10`);
+  });
   return items;
 }
 
@@ -121,6 +124,9 @@ ${paperList}
       throw new Error("DeepSeek 返回为空");
     }
 
+    const usage = res.data.usage;
+    console.log(`  📊 Token 用量: 输入 ${usage?.prompt_tokens || "?"} · 输出 ${usage?.completion_tokens || "?"}`);
+
     return JSON.parse(content);
   } catch (err) {
     if (err.response) {
@@ -176,15 +182,19 @@ async function main() {
     process.exit(1);
   }
 
-  console.log("\n📝 日报预览:");
-  console.log(`  ☀️  早报: ${report.morning_brief?.slice(0, 80)}...`);
-  console.log(`  📚 知识点: ${report.noon_knowledge?.slice(0, 80)}...`);
-  console.log(`  💬 每日一句: ${report.quote?.slice(0, 50)}...`);
+  console.log(`\n${"─".repeat(50)}`);
+  console.log("📝 日报预览:");
+  console.log(`  ☀️  早报 (${report.morning_brief?.length || 0}字):`);
+  console.log(`     ${report.morning_brief?.slice(0, 120)}...`);
+  console.log(`  📚 知识点 (${report.noon_knowledge?.length || 0}字): ${report.noon_knowledge?.slice(0, 80)}...`);
+  console.log(`  💬 每日一句: ${report.quote}`);
+  console.log(`${"─".repeat(50)}`);
 
   // 3. 写入数据库
   const ok = await upsertDailyReport(report);
   if (ok) {
-    console.log("\n✅ 日报已写入 daily_reports");
+    const today = new Date().toISOString().slice(0, 10);
+    console.log(`\n✅ 日报已写入 daily_reports (date: ${today}, 基于 ${items.length} 篇论文)`);
   }
 }
 
