@@ -3,8 +3,11 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: ["Research Report"]
+    types: [completed]
   schedule:
-    - cron: "30 23 * * *"  # UTC 23:30，在 research-fetch→analyze→report 之后自动重建
+    - cron: "30 23 * * *"  # 兜底：即使 report 没跑也定时重建
   workflow_dispatch:
 
 permissions:
