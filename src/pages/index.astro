@@ -41,7 +41,7 @@ const { data: latestProcessed } = await supabase
 const processedItems = latestProcessed || [];
 ---
 <BaseLayout title="RS NOTES - Research · Notes · Share">
-  <section class="hero">
+  <section class="hero" data-snap>
     <HeroParticles />
     {bg.image && <div class="hero__bg-img" style={`background-image:url('${bg.image}');opacity:${bg.opacity};${bg.blur ? `filter:blur(${bg.blur}px)` : ''}`} aria-hidden="true"></div>}
     {bg.image && bg.overlay && <div class="hero__bg-overlay" aria-hidden="true"></div>}
@@ -61,7 +61,7 @@ const processedItems = latestProcessed || [];
         <a class="btn btn--ghost" href="/notes">阅读笔记</a>
       </div>
     </div>
-    <a class="hero__scroll" href="#sections" aria-label="向下滚动">
+    <a class="hero__scroll" href="#dashboard" aria-label="向下滚动">
       <span>Scroll</span>
       <span class="hero__scroll-line"></span>
     </a>
@@ -69,7 +69,7 @@ const processedItems = latestProcessed || [];
 
   <!-- ========== Dashboard: 今日研究简报 ========== -->
   {brief && (
-    <section class="dash-section dash-section--alt" id="dashboard">
+    <section class="dash-section dash-section--alt" id="dashboard" data-snap>
       <div class="container">
         <div class="dash-head reveal">
           <span class="eyebrow">Research Dashboard</span>
@@ -113,7 +113,7 @@ const processedItems = latestProcessed || [];
 
   <!-- ========== Dashboard: 最新研究 Feed ========== -->
   {processedItems.length > 0 && (
-    <section class="dash-section">
+    <section class="dash-section" id="latest-feed" data-snap>
       <div class="container">
         <div class="dash-head reveal">
           <span class="eyebrow">Latest Feed</span>
@@ -139,7 +139,7 @@ const processedItems = latestProcessed || [];
     </section>
   )}
 
-  <section class="sections" id="sections">
+  <section class="sections" id="sections" data-snap>
     <div class="waves" aria-hidden="true">
       <svg class="waves__svg" viewBox="0 0 1440 90" preserveAspectRatio="none">
         <g class="waves__layer">
@@ -242,29 +242,52 @@ const processedItems = latestProcessed || [];
       .fromTo('.hero__scroll',       { opacity: 0 }, { opacity: 1, duration: 0.8 }, '-=0.3');
   }
 
-  /* ---------- 首屏滚动吸附（hero ↔ sections） ---------- */
+  /* ---------- 多段滚动吸附（自动发现 [data-snap] 元素） ---------- */
   function bindHeroScrollSnap() {
-    const hero = document.querySelector('.hero');
-    const sections = document.getElementById('sections');
-    if (!hero || !sections) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const sectionsTop = () => sections!.getBoundingClientRect().top + window.scrollY;
+    const snapEls = document.querySelectorAll('[data-snap]');
+    if (snapEls.length < 2) return;
+
+    const NAV_H = 68; // --nav-height
+
+    const anchors = Array.from(snapEls).map((el, idx) => ({
+      el,
+      top: () => el.getBoundingClientRect().top + window.scrollY - (idx === 0 ? 0 : NAV_H),
+    }));
+
+    const getCurrent = () => {
+      const y = window.scrollY + 60;
+      for (let i = anchors.length - 1; i >= 0; i--) {
+        if (y >= anchors[i].top()) return i;
+      }
+      return 0;
+    };
+
     let locked = false;
     const lock = (ms: number) => {
       locked = true;
       setTimeout(() => { locked = false; }, ms);
     };
-    const goSections = () => { window.scrollTo({ top: sectionsTop(), behavior: 'smooth' }); lock(900); };
-    const goHero = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); lock(900); };
+    const go = (i: number) => {
+      const idx = Math.max(0, Math.min(i, anchors.length - 1));
+      window.scrollTo({ top: anchors[idx].top(), behavior: 'smooth' });
+      lock(900);
+    };
     const searchOpen = () => !!(window as any).RS_SEARCH && (window as any).RS_SEARCH.isOpen;
 
     window.addEventListener('wheel', (e) => {
       if (locked || searchOpen()) return;
-      const y = window.scrollY;
-      const top = sectionsTop();
-      if (e.deltaY > 8 && y < top - 60) { e.preventDefault(); goSections(); }
-      else if (e.deltaY < -8 && y < top + 60 && y > 30) { e.preventDefault(); goHero(); }
+      const cur = getCurrent();
+      if (e.deltaY > 8 && cur < anchors.length - 1) {
+        // 第三屏（最新研究动态）：允许自由滚动，仅当滚过下边界 ≥ 1/3 视口高度时才吸附到下一屏
+        if (cur === 2) {
+          const rect = anchors[2].el.getBoundingClientRect();
+          if (window.innerHeight - rect.bottom < window.innerHeight / 3) return;
+        }
+        e.preventDefault(); go(cur + 1);
+      }
+      else if (e.deltaY < -8 && cur > 0) { e.preventDefault(); go(cur - 1); }
     }, { passive: false });
 
     let touchStartY = 0;
@@ -272,26 +295,32 @@ const processedItems = latestProcessed || [];
     window.addEventListener('touchend', (e) => {
       if (locked || searchOpen()) return;
       const dy = touchStartY - e.changedTouches[0].clientY;
-      const y = window.scrollY;
-      const top = sectionsTop();
-      if (dy > 50 && y < top - 60) { goSections(); }
-      else if (dy < -50 && y < top + 60 && y > 30) { goHero(); }
+      const cur = getCurrent();
+      if (dy > 50 && cur < anchors.length - 1) {
+        // 第三屏：同上，超过下边界阈值才吸附
+        if (cur === 2) {
+          const rect = anchors[2].el.getBoundingClientRect();
+          if (window.innerHeight - rect.bottom < window.innerHeight / 3) return;
+        }
+        go(cur + 1);
+      }
+      else if (dy < -50 && cur > 0) { go(cur - 1); }
     }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
       if (locked || searchOpen()) return;
       const tag = (document.activeElement && document.activeElement.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      const y = window.scrollY;
-      const top = sectionsTop();
-      if ((e.key === 'ArrowDown' || e.key === 'PageDown') && y < top - 60) { e.preventDefault(); goSections(); }
-      else if ((e.key === 'ArrowUp' || e.key === 'PageUp') && y < top + 60 && y > 30) { e.preventDefault(); goHero(); }
+      const cur = getCurrent();
+      if ((e.key === 'ArrowDown' || e.key === 'PageDown') && cur < anchors.length - 1) { e.preventDefault(); go(cur + 1); }
+      else if ((e.key === 'ArrowUp' || e.key === 'PageUp') && cur > 0) { e.preventDefault(); go(cur - 1); }
     });
 
-    document.querySelectorAll('a[href="#sections"]').forEach((a) => {
+    // hero 上的向下滚动按钮
+    document.querySelectorAll('a[href="#dashboard"], a[href="#sections"]').forEach((a) => {
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        if (!locked) goSections();
+        if (!locked) go(1);
       });
     });
   }
