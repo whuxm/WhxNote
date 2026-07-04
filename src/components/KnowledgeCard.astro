@@ -2,20 +2,24 @@
 interface Props {
   content: string;
   date?: string;
+  title?: string;
 }
 
-const { content, date } = Astro.props;
+const { content, date, title = "今日知识" } = Astro.props;
 ---
 
 <div class="kcard">
-  <div class="kcard__icon">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-      <path d="M2 17l10 5 10-5"/>
-      <path d="M2 12l10 5 10-5"/>
-    </svg>
+  <div class="kcard__head">
+    <div class="kcard__icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+        <path d="M2 17l10 5 10-5"/>
+        <path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <h3 class="kcard__title">{title}</h3>
   </div>
-  <p class="kcard__content">{content}</p>
+  <div class="kcard__content" set:html={content} />
   {date && (
     <div class="kcard__date">{new Date(date).toLocaleDateString('zh-CN')}</div>
   )}

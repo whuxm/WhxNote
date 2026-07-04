@@ -94,7 +94,8 @@ ${paperList}
 {
   "morning_brief": "今日研究简报，总结上述论文的核心趋势和亮点，200-300 字，使用中文，可适当用 markdown 排版（加粗、列表）",
   "noon_knowledge": "从上述论文中提取一个有趣的知识点或方法，深入浅出地讲解，150-200 字，可作为知识卡片分享",
-  "quote": "一句与科研、创新或工程相关的名言或格言，适合作为每日一句话分享"
+  "quote": "一句真实存在的、有明确出处的科研、创新或工程相关名言（务必来自真实人物，如爱因斯坦、费曼、图灵、乔布斯等），不要编造",
+  "quote_author": "该名言的作者/出处（如"阿尔伯特·爱因斯坦"或"Steve Jobs, WWDC 2005"），确保真实可查证"
 }`;
 
   try {
@@ -150,6 +151,7 @@ async function upsertDailyReport(report) {
       morning_brief: report.morning_brief,
       noon_knowledge: report.noon_knowledge,
       quote: report.quote,
+      quote_author: report.quote_author || "",
     },
     { onConflict: "date" },
   );
@@ -187,7 +189,7 @@ async function main() {
   console.log(`  ☀️  早报 (${report.morning_brief?.length || 0}字):`);
   console.log(`     ${report.morning_brief?.slice(0, 120)}...`);
   console.log(`  📚 知识点 (${report.noon_knowledge?.length || 0}字): ${report.noon_knowledge?.slice(0, 80)}...`);
-  console.log(`  💬 每日一句: ${report.quote}`);
+  console.log(`  💬 每日一句: ${report.quote} — ${report.quote_author || "佚名"}`);
   console.log(`${"─".repeat(50)}`);
 
   // 3. 写入数据库

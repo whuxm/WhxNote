@@ -4,9 +4,38 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroParticles from '../components/HeroParticles.astro';
 import ResearchCard from '../components/ResearchCard.astro';
 import KnowledgeCard from '../components/KnowledgeCard.astro';
-import QuoteCard from '../components/QuoteCard.astro';
 import { home } from '../config/home';
 import { supabase } from '../lib/supabase';
+
+/* ---------- 简易 Markdown → HTML ---------- */
+function renderMarkdown(text: string): string {
+  if (!text) return '';
+  // 转义已有 HTML
+  let html = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  // 粗体
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // 行内代码
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // 无序列表：以 - 或 * 开头的行
+  const lines = html.split('\n');
+  const out: string[] = [];
+  let inUl = false;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^[-*]\s/.test(trimmed)) {
+      if (!inUl) { out.push('<ul>'); inUl = true; }
+      out.push(`<li>${trimmed.replace(/^[-*]\s+/, '')}</li>`);
+    } else {
+      if (inUl) { out.push('</ul>'); inUl = false; }
+      out.push(trimmed || '<br>');
+    }
+  }
+  if (inUl) out.push('</ul>');
+  return out.join('\n');
+}
 
 const [research, notes, share] = await Promise.all([
   getCollection('research'),
@@ -29,16 +58,31 @@ const { data: todayReport } = await supabase
   .order('date', { ascending: false })
   .limit(1);
 
-const brief = todayReport?.[0] || null;
+const rawBrief = todayReport?.[0] || null;
+const brief = rawBrief ? {
+  ...rawBrief,
+  morning_brief: renderMarkdown(rawBrief.morning_brief || ''),
+  noon_knowledge: renderMarkdown(rawBrief.noon_knowledge || ''),
+} : null;
+
+/* 第二屏大号日期 */
+const dashDate = brief ? (() => {
+  const d = new Date(brief.date);
+  return `${String(d.getFullYear()).slice(-2)}/${d.getMonth() + 1}.${d.getDate()}`;
+})() : '';
 
 /* ---------- Dashboard: 最新研究 Feed ---------- */
 const { data: latestProcessed } = await supabase
   .from('processed_items')
-  .select('*')
+  .select('id, summary, innovation, relevance_score, application_hint, importance_score, tags, created_at, raw_id, raw:raw_items(title, published_at)')
   .order('created_at', { ascending: false })
   .limit(5);
 
-const processedItems = latestProcessed || [];
+const processedItems = (latestProcessed || []).map((item: any) => ({
+  ...item,
+  paperTitle: item.raw?.title || null,
+  paperPublishedAt: item.raw?.published_at || null,
+}));
 ---
 <BaseLayout title="RS NOTES - Research · Notes · Share">
   <section class="hero" data-snap>
@@ -72,9 +116,18 @@ const processedItems = latestProcessed || [];
     <section class="dash-section dash-section--alt" id="dashboard" data-snap>
       <div class="container">
         <div class="dash-head reveal">
-          <span class="eyebrow">Research Dashboard</span>
-          <h2>今日研究简报</h2>
-          <p>AI 生成的每日研究摘要、午间知识与每日一句。</p>
+          {dashDate && <div class="dash-head__date" aria-hidden="true">{dashDate}</div>}
+          <div class="dash-head__left">
+            <span class="eyebrow">Research Dashboard</span>
+            <h2>报告</h2>
+            <p>AI 生成的每日研究摘要、知识与每日一句。</p>
+          </div>
+          {brief.quote && (
+            <div class="dash-head__quote">
+              <p>"{brief.quote}"</p>
+              {brief.quote_author && <span>— {brief.quote_author}</span>}
+            </div>
+          )}
         </div>
 
         <div class="brief-grid">
@@ -82,27 +135,24 @@ const processedItems = latestProcessed || [];
           <div class="brief-grid__main">
             {brief.morning_brief && (
               <div class="brief-card reveal">
-                <div class="brief-card__icon">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
-                  </svg>
+                <div class="brief-card__head">
+                  <div class="brief-card__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                    </svg>
+                  </div>
+                  <h3 class="brief-card__title">今日研究简报</h3>
                 </div>
-                <h3 class="brief-card__title">今日研究简报</h3>
-                <p class="brief-card__content">{brief.morning_brief}</p>
+                <div class="brief-card__content" set:html={brief.morning_brief} />
               </div>
             )}
           </div>
 
-          <!-- 侧边栏：今日知识 + 今日一句 -->
+          <!-- 侧边栏：今日知识 -->
           <div class="brief-grid__side">
             {brief.noon_knowledge && (
               <div class="reveal">
                 <KnowledgeCard content={brief.noon_knowledge} date={brief.date} />
-              </div>
-            )}
-            {brief.quote && (
-              <div class="reveal">
-                <QuoteCard quote={brief.quote} />
               </div>
             )}
           </div>
@@ -125,11 +175,13 @@ const processedItems = latestProcessed || [];
           {processedItems.map((item: any) => (
             <div class="reveal">
               <ResearchCard
+                title={item.paperTitle}
                 summary={item.summary}
                 innovation={item.innovation}
                 relevance_score={item.relevance_score}
                 application_hint={item.application_hint}
                 tags={item.tags || []}
+                published_at={item.paperPublishedAt}
                 created_at={item.created_at}
               />
             </div>

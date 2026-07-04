@@ -1,23 +1,27 @@
 ---
 interface Props {
+  title?: string;
   summary: string;
   innovation: string;
   relevance_score: number;
   application_hint: string;
   tags?: string[];
   created_at?: string;
+  published_at?: string;
 }
 
 const {
+  title,
   summary,
   innovation,
   relevance_score = 0,
   application_hint,
   tags = [],
   created_at,
+  published_at,
 } = Astro.props;
 
-const scorePercent = Math.round(relevance_score * 100);
+const scorePercent = Math.round(relevance_score * 10); // relevance_score 是 1-10 整数
 ---
 
 <div class="rcard">
@@ -39,10 +43,12 @@ const scorePercent = Math.round(relevance_score * 100);
       <span class="rcard__score-num">{scorePercent}</span>
     </div>
     <div class="rcard__meta">
+      {published_at && <span class="rcard__pubdate">📅 {new Date(published_at).toLocaleDateString('zh-CN')}</span>}
       {created_at && <span class="rcard__date">{new Date(created_at).toLocaleDateString('zh-CN')}</span>}
     </div>
   </div>
 
+  {title && <div class="rcard__title">{title}</div>}
   <h3 class="rcard__summary">{summary}</h3>
 
   {innovation && (
