@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:localhost)",
+      "Bash(curl -s http://localhost:4321/cms)",
+      "Bash(curl -s -X POST http://localhost:4321/api/cms -F \"action=upload\" -F \"type=notes\" -F \"slug=cms-test\" -F \"file=@d:/Document/Notes/PersonalProject/whuxm.github.io/public/avatar.svg\")",
+      "Bash(curl -s -X POST http://localhost:4321/api/cms -H \"Content-Type: multipart/form-data\" -F \"action=upload\" -F \"type=notes\" -F \"slug=cms-test\" -F \"file=@d:/Document/Notes/PersonalProject/whuxm.github.io/public/avatar.svg;type=image/svg+xml\")",
+      "Bash(curl -v -X POST http://localhost:4321/api/cms -F \"action=upload\" -F \"type=notes\" -F \"slug=cms-test\" -F \"file=@d:/Document/Notes/PersonalProject/whuxm.github.io/public/avatar.svg\")",
+      "Bash(node -e ' *)",
+      "Bash(node scripts/cms-server.js)",
+      "Bash(curl -s -X POST http://localhost:4323/api/files -H \"Content-Type: application/json\" -d '{\"type\":\"notes\"}')",
+      "Bash(node -e \"const d=JSON.parse\\(require\\('fs'\\).readFileSync\\('/dev/stdin','utf-8'\\)\\); console.log\\('Files:', d.files.length\\); d.files.forEach\\(f=>console.log\\(' -', f.slug, '|', f.title, '|', f.date\\)\\)\")",
+      "Bash(curl -s -X POST http://localhost:4323/api/read-file -H \"Content-Type: application/json\" -d '{\"type\":\"notes\",\"slug\":\"welcome-to-rs-notes\"}')",
+      "Bash(node -e \"const d=JSON.parse\\(require\\('fs'\\).readFileSync\\('/dev/stdin','utf-8'\\)\\); console.log\\('Title:', d.meta.title\\); console.log\\('Content length:', d.content.length\\)\")",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //F //PID 18080)",
+      "Bash(awk '{print $5}')",
+      "Bash(xargs -I{} taskkill //F //PID {})",
+      "Bash(node -e \"process.stdin.on\\('data',d=>{const r=JSON.parse\\(d\\);r.files.slice\\(0,3\\).forEach\\(f=>console.log\\(f.title,'|',f.date,'|',\\(f.tags||[]\\).join\\(','\\)\\)\\)}\\)\")",
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(node -e \"process.stdin.on\\('data',d=>{const r=JSON.parse\\(d\\);console.log\\('Title:',r.meta.title\\);console.log\\('Tags:',r.meta.tags\\);console.log\\('Content preview:',r.content.slice\\(0,80\\)\\)}\\)\")"
+    ]
+  }
+}

@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "mcp__ide__getDiagnostics",
-      "Bash(npx astro *)"
+      "Bash(npx astro *)",
+      "Bash(sleep 5 && cat \"D:\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\d--Document-Notes-PersonalProject-whuxm.github-io\\\\2a188ae7-ac65-4f98-b9e0-7f0af178e64d\\\\tasks\\\\b8eob8xfo.output\")",
+      "Read(//d/AppData/Local/Temp/claude/d--Document-Notes-PersonalProject-whuxm.github-io/2a188ae7-ac65-4f98-b9e0-7f0af178e64d/tasks/**)",
+      "Bash(curl -s -X POST http://localhost:4321/api/cms -H \"Content-Type: application/json\" -d '{\"action\":\"test\"}')"
     ]
   }
 }
